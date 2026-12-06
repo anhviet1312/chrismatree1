@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cây Thông Noel Ấm Áp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <div class="sky-stars" aria-hidden="true" id="sky-stars"></div>
+
+  <main class="scene">
+    <header class="header">
+      <div class="countdown-pill" id="countdown-pill" aria-live="polite">
+        Đang tính thời gian đến Giáng sinh...
+      </div>
+      <h1 class="title">Giáng Sinh An Lành</h1>
+      <p class="subtitle">Nhấp vào hộp quà dưới gốc cây để mở lời chúc</p>
+    </header>
+
+    <section class="tree-stage" aria-label="Cây thông Noel trang trí">
+      <div class="tree-aura" id="tree-aura" aria-hidden="true"></div>
+
+      <div class="tree-canvas-wrap">
+        <!-- 3D rotating realistic pine-needle, lights, ornaments & star -->
+        <canvas id="tree-canvas" aria-hidden="true"></canvas>
+
+        <!-- Interactive hit targets for top star & gift boxes aligned 1:1 -->
+        <svg
+          class="tree-svg"
+          viewBox="0 0 460 560"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Cây thông Noel phủ tuyết với đèn nhấp nháy, đồ trang trí và hộp quà"
+        >
+          <!-- Clickable star hit target (visual star is rendered in 3D on canvas) -->
+          <g
+            class="tree-star"
+            id="tree-star"
+            transform="translate(230 44)"
+            role="button"
+            tabindex="0"
+            aria-label="Ngôi sao trên đỉnh cây thông, nhấp để đổi ánh sáng"
+          >
+            <circle cx="0" cy="0" r="28" fill="transparent" />
+          </g>
+
+          <!-- Gift Boxes under the tree -->
+          <g
+            class="gift-box"
+            data-gift="red"
+            transform="translate(116 468)"
+            role="button"
+            tabindex="0"
+            aria-label="Hộp quà màu đỏ, nhấp để mở lời chúc"
+          >
+            <rect x="-8" y="-10" width="76" height="68" fill="transparent" />
+            <ellipse cx="29" cy="54" rx="31" ry="6" fill="#07131f" opacity="0.35" />
+            <g class="gift-inner">
+              <rect x="0" y="10" width="58" height="44" rx="5" fill="#b81d24" />
+              <rect x="0" y="10" width="38" height="44" rx="5" fill="#d62828" />
+              <rect x="-3" y="4" width="64" height="12" rx="4" fill="#ef474e" />
+              <rect x="24" y="4" width="10" height="50" fill="#ffd166" />
+              <rect x="0" y="27" width="58" height="9" fill="#f4b942" />
+              <path d="M29 4 C20 -8, 10 -2, 23 4 M29 4 C38 -8, 48 -2, 35 4" fill="none" stroke="#ffd166" stroke-width="3.6" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <g
+            class="gift-box"
+            data-gift="gold"
+            transform="translate(278 470)"
+            role="button"
+            tabindex="0"
+            aria-label="Hộp quà màu vàng, nhấp để mở lời chúc"
+          >
+            <rect x="-8" y="-10" width="70" height="64" fill="transparent" />
+            <ellipse cx="26" cy="51" rx="28" ry="5.5" fill="#07131f" opacity="0.35" />
+            <g class="gift-inner">
+              <rect x="0" y="9" width="52" height="40" rx="5" fill="#cc8d14" />
+              <rect x="0" y="9" width="34" height="40" rx="5" fill="#e9a825" />
+              <rect x="-3" y="3" width="58" height="11" rx="4" fill="#ffd166" />
+              <rect x="21" y="3" width="10" height="46" fill="#d62828" />
+              <rect x="0" y="24" width="52" height="8" fill="#b81d24" />
+              <path d="M26 3 C18 -8, 9 -2, 20 3 M26 3 C34 -8, 43 -2, 32 3" fill="none" stroke="#e63946" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <g
+            class="gift-box"
+            data-gift="blue"
+            transform="translate(196 484)"
+            role="button"
+            tabindex="0"
+            aria-label="Hộp quà màu xanh, nhấp để mở lời chúc"
+          >
+            <rect x="-8" y="-8" width="60" height="54" fill="transparent" />
+            <ellipse cx="22" cy="44" rx="24" ry="4.5" fill="#07131f" opacity="0.35" />
+            <g class="gift-inner">
+              <rect x="0" y="8" width="44" height="34" rx="5" fill="#1d7a70" />
+              <rect x="0" y="8" width="29" height="34" rx="5" fill="#2a9d8f" />
+              <rect x="-2" y="3" width="48" height="10" rx="3.5" fill="#3fc1b0" />
+              <rect x="18" y="3" width="8" height="39" fill="#fff1e6" />
+              <rect x="0" y="21" width="44" height="7" fill="#f2dfd0" />
+              <path d="M22 3 C16 -6, 8 -1, 17 3 M22 3 C28 -6, 36 -1, 27 3" fill="none" stroke="#fff1e6" stroke-width="3" stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Control panel -->
+    <nav class="controls" aria-label="Điều khiển trang trí cây thông">
+      <button class="ctrl-btn" id="btn-lights" type="button">
+        <span class="ctrl-icon" aria-hidden="true">✨</span>
+        <span class="ctrl-label">Đèn: <strong id="light-mode-text">Ấm áp</strong></span>
+      </button>
+
+      <button class="ctrl-btn" id="btn-spin" type="button" aria-pressed="true">
+        <span class="ctrl-icon" aria-hidden="true">🔄</span>
+        <span class="ctrl-label">Xoay: <strong id="spin-state-text">Đang xoay</strong></span>
+      </button>
+
+      <button class="ctrl-btn" id="btn-snow" type="button" aria-pressed="true">
+        <span class="ctrl-icon" aria-hidden="true">❄️</span>
+        <span class="ctrl-label">Tuyết: <strong id="snow-state-text">Đang rơi</strong></span>
+      </button>
+
+      <button class="ctrl-btn" id="btn-music" type="button" aria-pressed="false">
+        <span class="ctrl-icon" aria-hidden="true">🎵</span>
+        <span class="ctrl-label">Nhạc: <strong id="music-state-text">Tắt</strong></span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- Wish Modal -->
+  <div class="wish-overlay" id="wish-overlay" hidden>
+    <div class="wish-card" role="dialog" aria-modal="true" aria-labelledby="wish-title">
+      <button class="wish-close" id="wish-close" type="button" aria-label="Đóng lời chúc">✕</button>
+      <div class="wish-badge" id="wish-badge">🎁 Món quà Giáng sinh</div>
+      <h2 class="wish-title" id="wish-title">Chúc bạn một mùa Noel an lành</h2>
+      <p class="wish-text" id="wish-text"></p>
+      <button class="wish-next" id="wish-next" type="button">Mở thêm một lời chúc khác</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
