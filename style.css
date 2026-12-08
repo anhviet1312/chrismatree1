@@ -15,6 +15,15 @@
   box-sizing: border-box;
 }
 
+body[data-season="tet"] {
+  --bg-top: #18060a;
+  --bg-mid: #2f0b14;
+  --bg-bottom: #471419;
+  --text-muted: #f0cfcf;
+  --glass-bg: rgba(54, 14, 22, 0.65);
+  --glass-border: rgba(255, 209, 102, 0.24);
+}
+
 html,
 body {
   margin: 0;
@@ -24,14 +33,28 @@ body {
   color: var(--text-main);
   background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 100%);
   overflow-x: hidden;
+  transition: background 0.45s ease;
 }
 
+#santa-back-canvas,
+#santa-front-canvas,
 #snow-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+#santa-back-canvas {
+  z-index: 1;
+}
+
+#santa-front-canvas {
+  z-index: 4;
+}
+
+#snow-canvas {
   z-index: 5;
 }
 
@@ -39,7 +62,7 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
 }
 
 .sky-star {
@@ -73,6 +96,55 @@ body {
   text-align: center;
   max-width: 560px;
   width: 100%;
+}
+
+/* Season Tab Switcher */
+.season-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: rgba(8, 18, 32, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body[data-season="tet"] .season-tabs {
+  background: rgba(45, 10, 16, 0.62);
+  border-color: rgba(255, 209, 102, 0.28);
+}
+
+.season-tab {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.15s ease;
+}
+
+.season-tab:hover {
+  color: #ffffff;
+}
+
+.season-tab.active {
+  background: linear-gradient(135deg, #ffd166 0%, #f4a261 100%);
+  color: #1f1307;
+  box-shadow: 0 2px 10px rgba(255, 209, 102, 0.3);
+}
+
+.season-tab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .countdown-pill {
@@ -118,6 +190,11 @@ body {
   min-height: 0;
 }
 
+.tree-stage[hidden],
+.controls[hidden] {
+  display: none;
+}
+
 .tree-aura {
   position: absolute;
   width: min(82vw, 420px);
@@ -129,13 +206,18 @@ body {
   pointer-events: none;
 }
 
+.tet-aura {
+  background: radial-gradient(circle, rgba(255, 130, 88, 0.26) 0%, rgba(255, 198, 92, 0.1) 52%, transparent 74%);
+}
+
 .tree-canvas-wrap {
   position: relative;
-  width: min(92vw, calc(60dvh * 460 / 560), 440px);
+  width: min(92vw, calc(58dvh * 460 / 560), 440px);
   aspect-ratio: 460 / 560;
 }
 
 #tree-canvas,
+#tet-canvas,
 .tree-svg {
   position: absolute;
   inset: 0;
@@ -144,7 +226,8 @@ body {
   display: block;
 }
 
-#tree-canvas {
+#tree-canvas,
+#tet-canvas {
   pointer-events: none;
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.5));
 }
@@ -153,8 +236,9 @@ body {
   overflow: visible;
 }
 
-/* Star clickable hit target */
-.tree-star {
+/* Star & Lantern clickable hit targets */
+.tree-star,
+.tet-lantern-hit {
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -310,6 +394,68 @@ body[data-lights="off"] .tree-aura {
   margin-bottom: 12px;
 }
 
+body[data-season="tet"] .wish-card {
+  background: linear-gradient(160deg, #3c0e17 0%, #22070d 100%);
+  border-color: rgba(255, 209, 102, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 38px rgba(255, 150, 80, 0.16);
+}
+
+.calligraphy-box {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 148px;
+  padding: 14px 26px 12px;
+  margin: 0 auto 14px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #faebd0 0%, #ebd2a2 100%);
+  border: 2px solid #c9923d;
+  box-shadow: inset 0 0 18px rgba(173, 114, 34, 0.25), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.calligraphy-box[hidden] {
+  display: none;
+}
+
+.calligraphy-word {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.4rem, 8vw, 3.1rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  color: #8f141e;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.calligraphy-sub {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b3b14;
+}
+
+.calligraphy-seal {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border: 1.5px solid #b51724;
+  color: #b51724;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  transform: rotate(-6deg);
+  opacity: 0.85;
+}
+
 .wish-title {
   margin: 0 0 12px;
   font-family: "Cormorant Garamond", Georgia, serif;
@@ -377,7 +523,16 @@ body[data-lights="off"] .tree-aura {
   }
 
   .tree-canvas-wrap {
-    width: min(92vw, calc(54dvh * 460 / 560), 390px);
+    width: min(92vw, calc(52dvh * 460 / 560), 390px);
+  }
+
+  .season-tabs {
+    margin-bottom: 6px;
+  }
+
+  .season-tab {
+    padding: 5px 12px;
+    font-size: 0.8rem;
   }
 
   .controls {

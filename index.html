@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Cây Thông Noel Ấm Áp</title>
+  <title>Cây Thông Noel & Góc Tết Cổ Truyền</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -12,21 +12,47 @@
   />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body data-season="christmas" data-lights="warm">
+  <canvas id="santa-back-canvas" aria-hidden="true"></canvas>
+  <canvas id="santa-front-canvas" aria-hidden="true"></canvas>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <div class="sky-stars" aria-hidden="true" id="sky-stars"></div>
 
   <main class="scene">
     <header class="header">
-      <div class="countdown-pill" id="countdown-pill" aria-live="polite">
-        Đang tính thời gian đến Giáng sinh...
+      <div class="season-tabs" role="tablist" aria-label="Chọn khung cảnh lễ hội">
+        <button
+          class="season-tab active"
+          id="tab-christmas"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-season="christmas"
+        >
+          🎄 Giáng Sinh
+        </button>
+        <button
+          class="season-tab"
+          id="tab-tet"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-season="tet"
+        >
+          🏮 Ngày Tết
+        </button>
       </div>
-      <h1 class="title">Giáng Sinh An Lành</h1>
-      <p class="subtitle">Nhấp vào hộp quà dưới gốc cây để mở lời chúc</p>
+
+      <div class="countdown-pill" id="countdown-pill" aria-live="polite">
+        Đang tính thời gian...
+      </div>
+      <h1 class="title" id="scene-title">Giáng Sinh An Lành</h1>
+      <p class="subtitle" id="scene-subtitle">Nhấp vào hộp quà dưới gốc cây để mở lời chúc</p>
     </header>
 
-    <section class="tree-stage" aria-label="Cây thông Noel trang trí">
+    <!-- Christmas Stage -->
+    <section class="tree-stage" id="christmas-stage" aria-label="Cây thông Noel trang trí">
       <div class="tree-aura" id="tree-aura" aria-hidden="true"></div>
 
       <div class="tree-canvas-wrap">
@@ -117,8 +143,99 @@
       </div>
     </section>
 
-    <!-- Control panel -->
-    <nav class="controls" aria-label="Điều khiển trang trí cây thông">
+    <!-- Tet Stage (Old Courtyard & Calligraphy) -->
+    <section class="tree-stage" id="tet-stage" aria-label="Góc sân cổ ngày Tết và cây đào" hidden>
+      <div class="tree-aura tet-aura" id="tet-aura" aria-hidden="true"></div>
+
+      <div class="tree-canvas-wrap">
+        <canvas id="tet-canvas" aria-hidden="true"></canvas>
+
+        <!-- Interactive red envelopes & calligraphy scroll aligned 1:1 -->
+        <svg
+          class="tree-svg"
+          viewBox="0 0 460 560"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Góc sân cổ ngày Tết với cây đào, câu đối đỏ, ấm trà và bao lì xì xin chữ"
+        >
+          <!-- Clickable Left & Right Lanterns (toggle lantern light mode) -->
+          <g
+            class="tet-lantern-hit"
+            id="tet-lantern-hit"
+            role="button"
+            tabindex="0"
+            aria-label="Đèn lồng ngày Tết, nhấp để đổi ánh sáng"
+          >
+            <circle cx="88" cy="112" r="28" fill="transparent" />
+            <circle cx="372" cy="112" r="28" fill="transparent" />
+          </g>
+
+          <!-- Lucky Envelopes & Calligraphy Scroll at courtyard base -->
+          <g
+            class="gift-box tet-envelope"
+            data-lixi="red"
+            transform="translate(96 476) rotate(-7)"
+            role="button"
+            tabindex="0"
+            aria-label="Bao lì xì Đỏ May Mắn, nhấp để xin chữ và mở lời chúc"
+          >
+            <rect x="-8" y="-8" width="54" height="68" fill="transparent" />
+            <ellipse cx="19" cy="54" rx="20" ry="4.5" fill="#120508" opacity="0.38" />
+            <g class="gift-inner">
+              <rect x="0" y="0" width="38" height="52" rx="5" fill="#c9182b" stroke="#ffd166" stroke-width="1.3" />
+              <path d="M0 10 Q19 22 38 10" fill="#e63946" stroke="#ffd166" stroke-width="1.2" />
+              <circle cx="19" cy="28" r="9" fill="#ffd166" />
+              <text x="19" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#9b111e" font-family="Cormorant Garamond, serif">Phúc</text>
+            </g>
+          </g>
+
+          <g
+            class="gift-box tet-envelope"
+            data-lixi="gold"
+            transform="translate(152 486) rotate(4)"
+            role="button"
+            tabindex="0"
+            aria-label="Bao lì xì Vàng Phú Quý, nhấp để xin chữ và mở lời chúc"
+          >
+            <rect x="-8" y="-8" width="54" height="68" fill="transparent" />
+            <ellipse cx="19" cy="53" rx="20" ry="4.5" fill="#120508" opacity="0.38" />
+            <g class="gift-inner">
+              <rect x="0" y="0" width="38" height="52" rx="5" fill="#e09f1f" stroke="#fff3b0" stroke-width="1.3" />
+              <path d="M0 10 Q19 22 38 10" fill="#f6bd41" stroke="#fff3b0" stroke-width="1.2" />
+              <circle cx="19" cy="28" r="9" fill="#c9182b" />
+              <text x="19" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd166" font-family="Cormorant Garamond, serif">Lộc</text>
+            </g>
+          </g>
+
+          <!-- Clickable Calligraphy Scroll ("Xin chữ Ông Đồ") -->
+          <g
+            class="gift-box tet-scroll"
+            data-lixi="scroll"
+            transform="translate(292 478) rotate(-3)"
+            role="button"
+            tabindex="0"
+            aria-label="Cuộn giấy xin chữ Ông Đồ, nhấp để xin chữ đầu năm"
+          >
+            <rect x="-10" y="-10" width="90" height="66" fill="transparent" />
+            <ellipse cx="34" cy="48" rx="34" ry="5.5" fill="#120508" opacity="0.38" />
+            <g class="gift-inner">
+              <!-- Wooden scroll rollers -->
+              <rect x="0" y="6" width="68" height="36" rx="4" fill="#f4dfb6" stroke="#c89d54" stroke-width="1.4" />
+              <rect x="-4" y="2" width="76" height="7" rx="3.5" fill="#6b3e26" />
+              <rect x="-4" y="39" width="76" height="7" rx="3.5" fill="#6b3e26" />
+              <circle cx="-4" cy="5.5" r="3.8" fill="#ffd166" />
+              <circle cx="72" cy="5.5" r="3.8" fill="#ffd166" />
+              <circle cx="-4" cy="42.5" r="3.8" fill="#ffd166" />
+              <circle cx="72" cy="42.5" r="3.8" fill="#ffd166" />
+              <text x="34" y="29" text-anchor="middle" font-size="15" font-style="italic" font-weight="700" fill="#9e1b24" font-family="Cormorant Garamond, serif">Xin Chữ</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Christmas Control Panel -->
+    <nav class="controls" id="controls-christmas" aria-label="Điều khiển trang trí Giáng sinh">
       <button class="ctrl-btn" id="btn-lights" type="button">
         <span class="ctrl-icon" aria-hidden="true">✨</span>
         <span class="ctrl-label">Đèn: <strong id="light-mode-text">Ấm áp</strong></span>
@@ -131,7 +248,7 @@
 
       <button class="ctrl-btn" id="btn-snow" type="button" aria-pressed="true">
         <span class="ctrl-icon" aria-hidden="true">❄️</span>
-        <span class="ctrl-label">Tuyết: <strong id="snow-state-text">Đang rơi</strong></span>
+        <span class="ctrl-label">Tuyết: <strong id="snow-state-text">Nhẹ nhàng</strong></span>
       </button>
 
       <button class="ctrl-btn" id="btn-music" type="button" aria-pressed="false">
@@ -139,13 +256,44 @@
         <span class="ctrl-label">Nhạc: <strong id="music-state-text">Tắt</strong></span>
       </button>
     </nav>
+
+    <!-- Tet Control Panel (2x2 on mobile, same symmetry) -->
+    <nav class="controls" id="controls-tet" aria-label="Điều khiển khung cảnh ngày Tết" hidden>
+      <button class="ctrl-btn" id="btn-tet-lights" type="button">
+        <span class="ctrl-icon" aria-hidden="true">🏮</span>
+        <span class="ctrl-label">Đèn: <strong id="tet-light-text">Ấm áp</strong></span>
+      </button>
+
+      <button class="ctrl-btn" id="btn-tet-calligraphy" type="button">
+        <span class="ctrl-icon" aria-hidden="true">🖌️</span>
+        <span class="ctrl-label">Xin chữ: <strong>Ông Đồ</strong></span>
+      </button>
+
+      <button class="ctrl-btn" id="btn-tet-fx" type="button" aria-pressed="true">
+        <span class="ctrl-icon" aria-hidden="true">🎆</span>
+        <span class="ctrl-label">Xuân: <strong id="tet-fx-text">Hoa đào</strong></span>
+      </button>
+
+      <button class="ctrl-btn" id="btn-tet-music" type="button" aria-pressed="false">
+        <span class="ctrl-icon" aria-hidden="true">🎵</span>
+        <span class="ctrl-label">Nhạc: <strong id="tet-music-text">Tắt</strong></span>
+      </button>
+    </nav>
   </main>
 
-  <!-- Wish Modal -->
+  <!-- Wish & Calligraphy Modal -->
   <div class="wish-overlay" id="wish-overlay" hidden>
     <div class="wish-card" role="dialog" aria-modal="true" aria-labelledby="wish-title">
       <button class="wish-close" id="wish-close" type="button" aria-label="Đóng lời chúc">✕</button>
       <div class="wish-badge" id="wish-badge">🎁 Món quà Giáng sinh</div>
+
+      <!-- Traditional calligraphy paper & red seal (shown in Tet mode) -->
+      <div class="calligraphy-box" id="calligraphy-box" hidden>
+        <div class="calligraphy-word" id="calligraphy-word">An</div>
+        <div class="calligraphy-sub" id="calligraphy-sub">Bình an trọn vẹn</div>
+        <div class="calligraphy-seal" aria-hidden="true">Tết</div>
+      </div>
+
       <h2 class="wish-title" id="wish-title">Chúc bạn một mùa Noel an lành</h2>
       <p class="wish-text" id="wish-text"></p>
       <button class="wish-next" id="wish-next" type="button">Mở thêm một lời chúc khác</button>
