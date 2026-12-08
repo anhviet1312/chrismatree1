@@ -462,8 +462,219 @@
   }
 
   let rotY = 0;
+  let santaTheta = Math.PI * 0.72;
   let lastFrameTime = performance.now();
   let treeAnimId = null;
+
+  function drawReindeer(tCtx, x, y, legPhase, isRudolph) {
+    tCtx.save();
+    tCtx.translate(x, y);
+
+    const strideA = Math.sin(legPhase) * 4;
+    const strideB = Math.sin(legPhase + Math.PI) * 4;
+
+    // Legs (galloping)
+    tCtx.strokeStyle = "#6e3f1c";
+    tCtx.lineWidth = 2;
+    tCtx.lineCap = "round";
+    tCtx.beginPath();
+    tCtx.moveTo(-4, 3);
+    tCtx.lineTo(-6 + strideA, 10);
+    tCtx.moveTo(-2, 3);
+    tCtx.lineTo(-1 + strideB, 10);
+    tCtx.moveTo(4, 3);
+    tCtx.lineTo(4 + strideB, 10);
+    tCtx.moveTo(6, 3);
+    tCtx.lineTo(8 + strideA, 10);
+    tCtx.stroke();
+
+    // Tail
+    tCtx.fillStyle = "#e8d5c4";
+    tCtx.beginPath();
+    tCtx.ellipse(-8, -0.5, 2.2, 1.3, -0.5, 0, Math.PI * 2);
+    tCtx.fill();
+
+    // Body
+    tCtx.fillStyle = isRudolph ? "#9c5c2b" : "#874e23";
+    tCtx.beginPath();
+    tCtx.ellipse(0, 0, 7.5, 4.2, -0.08, 0, Math.PI * 2);
+    tCtx.fill();
+
+    // Neck & head
+    tCtx.beginPath();
+    tCtx.moveTo(4, -1);
+    tCtx.lineTo(8, -7);
+    tCtx.lineTo(11, -5.5);
+    tCtx.lineTo(7, 1);
+    tCtx.closePath();
+    tCtx.fill();
+
+    tCtx.beginPath();
+    tCtx.ellipse(10.5, -6.5, 4.2, 2.7, 0.15, 0, Math.PI * 2);
+    tCtx.fill();
+
+    // Antlers
+    tCtx.strokeStyle = "#d9b382";
+    tCtx.lineWidth = 1.2;
+    tCtx.beginPath();
+    tCtx.moveTo(8.5, -8.5);
+    tCtx.lineTo(6.5, -13.5);
+    tCtx.moveTo(7.4, -11.2);
+    tCtx.lineTo(9.8, -12.6);
+    tCtx.moveTo(10, -8.5);
+    tCtx.lineTo(10.5, -13);
+    tCtx.stroke();
+
+    // Eye
+    tCtx.fillStyle = "#1a120b";
+    tCtx.beginPath();
+    tCtx.arc(11.3, -7.1, 0.7, 0, Math.PI * 2);
+    tCtx.fill();
+
+    // Rudolph glowing red nose
+    if (isRudolph) {
+      const noseGlow = tCtx.createRadialGradient(14.5, -5.8, 0.4, 14.5, -5.8, 6);
+      noseGlow.addColorStop(0, "rgba(255, 65, 95, 0.95)");
+      noseGlow.addColorStop(1, "rgba(255, 65, 95, 0)");
+      tCtx.fillStyle = noseGlow;
+      tCtx.beginPath();
+      tCtx.arc(14.5, -5.8, 6, 0, Math.PI * 2);
+      tCtx.fill();
+
+      tCtx.fillStyle = "#ff3b5c";
+      tCtx.beginPath();
+      tCtx.arc(14.3, -5.8, 1.6, 0, Math.PI * 2);
+      tCtx.fill();
+    }
+
+    tCtx.restore();
+  }
+
+  function drawSantaSleigh(tCtx, sx, sy, persp, theta, timeSec, isFront) {
+    const vx = -Math.sin(theta);
+    const facing = vx >= 0 ? 1 : -1;
+    const horizScale = Math.max(0.28, Math.abs(vx));
+
+    tCtx.save();
+    tCtx.translate(sx, sy);
+    tCtx.globalAlpha = isFront ? 1 : 0.82;
+    tCtx.scale(facing * horizScale * persp * 0.94, persp * 0.94);
+
+    // Golden reins from Santa to reindeer
+    tCtx.strokeStyle = "rgba(255, 215, 115, 0.82)";
+    tCtx.lineWidth = 1;
+    tCtx.beginPath();
+    tCtx.moveTo(-2, -3);
+    tCtx.quadraticCurveTo(8, 1, 20, -2);
+    tCtx.moveTo(-2, -3);
+    tCtx.quadraticCurveTo(14, 2, 34, -3);
+    tCtx.stroke();
+
+    // Two galloping reindeer (rear + Rudolph in front)
+    drawReindeer(tCtx, 18, -1.5, timeSec * 8.5 + 1.4, false);
+    drawReindeer(tCtx, 35, 0.5, timeSec * 8.5, true);
+
+    // Gift sack in back of sleigh
+    tCtx.fillStyle = "#2a9d8f";
+    tCtx.beginPath();
+    tCtx.ellipse(-17, -4, 6, 5.5, -0.25, 0, Math.PI * 2);
+    tCtx.fill();
+    tCtx.fillStyle = "#ffd166";
+    tCtx.fillRect(-19, -9.5, 4, 2);
+
+    // Santa Claus sitting in sleigh
+    // Body (red coat)
+    tCtx.fillStyle = "#d62828";
+    tCtx.beginPath();
+    tCtx.ellipse(-8, -3, 6.2, 6.8, -0.1, 0, Math.PI * 2);
+    tCtx.fill();
+    // White coat trim & belt
+    tCtx.fillStyle = "#1d1d1d";
+    tCtx.fillRect(-13.5, -2.5, 11, 2);
+    tCtx.fillStyle = "#ffd166";
+    tCtx.fillRect(-9.2, -2.5, 2.4, 2);
+    // Waving arm
+    tCtx.strokeStyle = "#d62828";
+    tCtx.lineWidth = 3;
+    tCtx.lineCap = "round";
+    tCtx.beginPath();
+    tCtx.moveTo(-5, -5);
+    tCtx.lineTo(-1, -10 + Math.sin(timeSec * 5) * 1.5);
+    tCtx.stroke();
+    tCtx.fillStyle = "#ffffff";
+    tCtx.beginPath();
+    tCtx.arc(-1, -10 + Math.sin(timeSec * 5) * 1.5, 1.6, 0, Math.PI * 2);
+    tCtx.fill();
+
+    // Santa head & beard
+    tCtx.fillStyle = "#ffcdb2";
+    tCtx.beginPath();
+    tCtx.arc(-7.5, -11, 4, 0, Math.PI * 2);
+    tCtx.fill();
+    tCtx.fillStyle = "#ffffff";
+    tCtx.beginPath();
+    tCtx.arc(-6.5, -9, 3.6, 0, Math.PI);
+    tCtx.fill();
+
+    // Santa hat + pom-pom
+    tCtx.fillStyle = "#d62828";
+    tCtx.beginPath();
+    tCtx.moveTo(-11.5, -13);
+    tCtx.lineTo(-4.2, -13);
+    tCtx.lineTo(-11.8, -19);
+    tCtx.closePath();
+    tCtx.fill();
+    tCtx.fillStyle = "#ffffff";
+    tCtx.beginPath();
+    tCtx.roundRect(-12, -14.2, 8.5, 2.5, 1.2);
+    tCtx.fill();
+    tCtx.beginPath();
+    tCtx.arc(-12.2, -19, 1.7, 0, Math.PI * 2);
+    tCtx.fill();
+
+    // Sleigh body (crimson with gold trim)
+    tCtx.fillStyle = "#b81d24";
+    tCtx.beginPath();
+    tCtx.moveTo(-22, -4);
+    tCtx.quadraticCurveTo(-20, 5, -10, 5);
+    tCtx.lineTo(1, 5);
+    tCtx.quadraticCurveTo(6, 5, 5, -1);
+    tCtx.quadraticCurveTo(0, 1, -4, 0);
+    tCtx.lineTo(-14, 0);
+    tCtx.quadraticCurveTo(-18, 0, -22, -4);
+    tCtx.closePath();
+    tCtx.fill();
+
+    tCtx.strokeStyle = "#ffd166";
+    tCtx.lineWidth = 1.4;
+    tCtx.stroke();
+
+    // Sleigh golden runners
+    tCtx.strokeStyle = "#ffd166";
+    tCtx.lineWidth = 1.8;
+    tCtx.lineCap = "round";
+    tCtx.beginPath();
+    tCtx.moveTo(-21, 8.5);
+    tCtx.lineTo(3, 8.5);
+    tCtx.quadraticCurveTo(9, 8.5, 9.5, 3.5);
+    tCtx.moveTo(-16, 5);
+    tCtx.lineTo(-17, 8.5);
+    tCtx.moveTo(-3, 5);
+    tCtx.lineTo(-3, 8.5);
+    tCtx.stroke();
+
+    tCtx.restore();
+  }
+
+  function projectSantaPoint(theta) {
+    const SANTA_R = 162;
+    const x3d = Math.cos(theta) * SANTA_R;
+    const z3d = Math.sin(theta) * SANTA_R;
+    const persp = FOCAL / (FOCAL - z3d);
+    const sx = CX + x3d * persp;
+    const sy = 148 + Math.sin(theta * 2) * 14 + z3d * 0.14;
+    return { x3d, z3d, persp, sx, sy };
+  }
 
   function drawTreeFrame(now) {
     if (!treeCtx) return;
@@ -473,6 +684,9 @@
 
     if (spinEnabled) {
       rotY = (rotY + dt * 0.42) % (Math.PI * 2);
+    }
+    if (!prefersReducedMotion) {
+      santaTheta = (santaTheta + dt * 0.56) % (Math.PI * 2);
     }
 
     treeCtx.setTransform(treeDpr, 0, 0, treeDpr, 0, 0);
@@ -540,6 +754,32 @@
     treeData.bulbs.forEach(projectAndPush);
     treeData.ornaments.forEach(projectAndPush);
 
+    // Santa & reindeer 3D orbit + stardust trail
+    for (let k = 1; k <= 16; k++) {
+      const tTheta = santaTheta - k * 0.042;
+      const pt = projectSantaPoint(tTheta);
+      const entry = {
+        item: { type: "santaDust", progress: 1 - k / 17, jitter: ((k * 37) % 9) - 4 },
+        z3d: pt.z3d,
+        sx: pt.sx,
+        sy: pt.sy + (((k * 53) % 7) - 3),
+        persp: pt.persp,
+      };
+      if (pt.z3d < 0) backItems.push(entry);
+      else frontItems.push(entry);
+    }
+
+    const santaPt = projectSantaPoint(santaTheta);
+    const santaEntry = {
+      item: { type: "santa", theta: santaTheta },
+      z3d: santaPt.z3d,
+      sx: santaPt.sx,
+      sy: santaPt.sy,
+      persp: santaPt.persp,
+    };
+    if (santaPt.z3d < 0) backItems.push(santaEntry);
+    else frontItems.push(santaEntry);
+
     const byDepth = (a, b) => a.z3d - b.z3d;
     backItems.sort(byDepth);
     frontItems.sort(byDepth);
@@ -595,6 +835,15 @@
         treeCtx.restore();
       } else if (item.type === "ornament") {
         drawOrnament(treeCtx, item.kind, sx, sy, persp * 0.95);
+      } else if (item.type === "santaDust") {
+        const dustAlpha = item.progress * (z3d >= 0 ? 0.72 : 0.38);
+        const dustR = (1.1 + item.progress * 1.8) * persp;
+        treeCtx.beginPath();
+        treeCtx.arc(sx + item.jitter, sy, dustR, 0, Math.PI * 2);
+        treeCtx.fillStyle = `rgba(255, 226, 138, ${dustAlpha.toFixed(2)})`;
+        treeCtx.fill();
+      } else if (item.type === "santa") {
+        drawSantaSleigh(treeCtx, sx, sy, persp, item.theta, timeSec, z3d >= 0);
       }
     };
 
@@ -626,7 +875,7 @@
     // 5. 3D rotating top star
     drawTopStar(treeCtx, CX, 44, rotY, currentLightMode);
 
-    if (spinEnabled || currentLightMode !== "off") {
+    if (spinEnabled || currentLightMode !== "off" || !prefersReducedMotion) {
       treeAnimId = requestAnimationFrame(drawTreeFrame);
     } else {
       treeAnimId = null;
